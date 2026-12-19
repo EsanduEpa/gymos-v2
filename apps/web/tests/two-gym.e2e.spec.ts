@@ -949,8 +949,10 @@ test('trainer roster/profile and member directory are usable at mobile width wit
     confirmationRate: '0.400000', confirmationLevel: 'LEVEL_1', configurationVersion: 0, confirmedAt: sessionStart,
     startedAt: sessionStart, endedAt: new Date(sessionStart.getTime() + 60 * 60_000), createdByIdentityId: fixture.users.ownerA.id,
     createdAt: sessionStart, updatedAt: sessionStart } });
+  const mealActivityDate = `${gymToday.slice(0, 7)}-02`;
+  const mealActivityWeekday = new Date(`${mealActivityDate}T12:00:00Z`).getUTCDay() || 7;
   await tenant.mealPlan.create({ data: { memberId, trainerId, name: 'Calendar activity meal plan', entries: { create: [
-    { sortOrder: 0, dayOfWeek: 1, mealType: 'Breakfast', foodItem: 'Oatmeal with berries', calories: 350 },
+    { sortOrder: 0, dayOfWeek: mealActivityWeekday, mealType: 'Breakfast', foodItem: 'Oatmeal with berries', calories: 350 },
   ] } } });
   await openWithTestSession(page, fixture.users.ownerA.id, `/gyms/${gym.slug}/owner/trainers`);
   await expect(page.getByRole('heading', { name: 'Trainer Roster Management', level: 1 })).toBeVisible();
@@ -1006,7 +1008,7 @@ test('trainer roster/profile and member directory are usable at mobile width wit
     await page.screenshot({ path: `/tmp/gymos-member-calendar-${viewport.width}.png`, animations: 'disabled' });
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: new RegExp(`${gymToday.slice(0, 7)}-02`) }).click();
+  await page.getByRole('button', { name: new RegExp(mealActivityDate) }).click();
   await expect(page.getByText('Meal plan activity')).toBeVisible();
   await expect(page.getByText('Oatmeal with berries')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

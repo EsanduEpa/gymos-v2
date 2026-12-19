@@ -221,3 +221,40 @@ Workspace checks, builds, type checks, lint, unit tests, and API HTTP tests pass
 The browser suite initially recorded 43 passes, one failure, and one skip. The failed assertion still expected the former standalone credit issuance behavior. The corrected scenario passed on the same web build and verified one membership term, one linked pack, and both audit entries. The PayHere callback scenario was skipped with the payment feature disabled for the pilot. All 44 in-scope browser scenarios passed across the full run and focused rerun.
 
 Local verification passed. Release lead sign-off and test-host verification, if remote access is required, remain open.
+
+#### Hosted pilot database recovery and regression · 2026-12-19
+
+The requester approved the hosted synthetic demo as the pilot target and authorized the three existing gym database upgrades. The live Render deployment was confirmed at `e21e90e910ffe8ba714ac211cfdb7d56b195cfda` (PR #24), whose application tree matches `b6a2db98928c34a4f662ae632f62aaaf188a9de8`. The public website and API were healthy and login succeeded, but tenant operations returned HTTP 503 because the installed tenant manifests predated the application. The Master was already verified at `master-2026-11-18.1`, digest `b3255db69f1ac510b4969195cf2bb0064795282c8bd9bb81196b81c9dff49bd6`.
+
+The direct hosted operator verified the dedicated database target, all three physical ownership records and markers, reciprocal tenant bindings, complete source migration histories, and the absence of unfinished provisioning operations. Private Master and tenant archives were created before the changes, decoded with `pg_restore`, and rechecked against their SHA-256 values before applying the pinned forward migrations. The existing schema rollout service blocked admission, verified and attested the installed version, and completed audited registry updates. Alpha passed the live canary before the batch was approved. The separately authorized third gym completed its own single-target rollout.
+
+| Gym | Installed before | Installed after | Result |
+| --- | --- | --- | --- |
+| demo-alpha | `tenant-2026-11-19.1` (34 migrations) | `tenant-2026-11-27.1` (35 migrations) | COMPLETE, verified binding and canary |
+| demo-beta | `tenant-2026-11-19.1` (34 migrations) | `tenant-2026-11-27.1` (35 migrations) | COMPLETE, verified binding |
+| test-gym-001 | `tenant-2026-11-07.1` (22 migrations) | `tenant-2026-11-27.1` (35 migrations) | COMPLETE, verified binding |
+
+The installed tenant manifest digest for all three gyms is `3b2ca91c5cbf3f281e91e2cb6c8c8d8d063bda705b038ef1fa14c8a49eb039e3`. The recovery archives, credentials and raw operator state are private. The archive decoding check supports this maintenance operation. The production restore rehearsal remains deferred under the approved synthetic-only pilot scope.
+
+Hosted web `https://gymos-v2-ten.vercel.app`, API `https://gymos-api-dw7n.onrender.com`, and Master readiness returned HTTP 200. Alpha canary passed 16 assertions. The full hosted check passed 203 assertions across 15 synthetic accounts, including role-scoped dashboards, member and trainer records, membership entitlements, financials, payroll, notices, rejected foreign-gym access, and session revocation. The third gym's scoped admin support summary verified its tenant, denied a crossed gym, and ended the support session. The Alpha and Beta scheduled-work health endpoints reported successful sweeps with no overdue work.
+
+The hosted provisioning worker also created a fresh separate synthetic QA gym (`pilot-qa-20261219-506bd429`) and completed Owner credential handoff. The Owner created the approved LKR 15,000 six-credit and LKR 5,000 zero-credit plans. Direct enrollment and renewal each granted one six-credit allowance at zero separate sale value. Renewal replay returned the same term, the queued allowance was unavailable before its start, and standalone issuance returned 403. The member saw both terms. A real booking reserved one included credit, and free cancellation returned it. The Owner received both trainer shift requests and both member applications. The trainer and applicants received approval and decline notices, and the private application note stayed withheld. The dashboard reflected the approved enrollments.
+
+In the same synthetic QA gym, two newly created test appointments and their pending reminder timestamps were prepared to represent elapsed time. The trainer started and completed the first through the ordinary authenticated API. Completion consumed one included credit, created zero additional PT operational revenue and recorded exactly LKR 1,066 trainer pay. Replay returned the same pay record. The hosted scheduled worker settled the second qualifying unstarted appointment once, consuming one credit with no trainer pay. The balance reconciled to four available, zero held and two consumed credits. The Owner exported the matching payroll CSV, closed the period and approved the LKR 1,066 obligation. Scheduled-work health recorded a subsequent successful sweep.
+
+#### Follow-up dependency and regression candidate · 2026-12-19
+
+The new dependency audit identified two critical and three high findings in `cross-spawn`, `vite` and `unzipper`. The follow-up pins reviewed patched versions `cross-spawn@7.1.1`, `vite@8.3.7` and `exceljs@4.4.0>unzipper@0.12.5`. The frozen lockfile installed successfully and `pnpm audit --audit-level high` passed with five moderate, zero high and zero critical findings. Three test fixtures were corrected to derive the payroll month, trainer availability interval and calendar meal weekday from the actual test date. The application source and schema manifests are unchanged.
+
+The candidate is based on `e21e90e910ffe8ba714ac211cfdb7d56b195cfda`. Its patch against that base, excluding this verification record, has SHA-256 `d140cc953a7739c45dd57ccb412068d5bc0928e1a8f236c7553cffc21aa6d965`. Its lockfile has SHA-256 `60b7b1adbea39c7cc733e4437a57d8842acc10a0da08cf11fa291623d7ea5193` and local web build ID `WZ6j5SSIHSbzBQg04zWRl`.
+
+| Gate | Result on patched local candidate |
+| --- | --- |
+| Frozen install, workspace, build, typecheck, lint, dependency audit and audit-result unit tests | Passed |
+| Contracts, theme tokens, API units, pool units and API HTTP | 68 + 5 + 90 + 25 + 3 passed |
+| Disposable database, identity, tenancy and platform tests | 3 + 20 + 33 + 37 passed |
+| PT, finance, applications, trainer and recovery | 62 PT/finance + 5 applications + 4 trainer + 1 recovery passed |
+| Isolated browser suite | 44 passed, 1 out-of-scope PayHere callback skipped |
+| Rebuilt local manual test instance (port 3002) | Four sign-ins and three isolated gym credit balances passed |
+
+The requester authorized publication of the follow-up pull request and deployment of the tested build. The final hosted release gate stays open until the pull request checks pass, the matching release revision is live on both services, and the post-deploy health, access and worker checks pass. The Free Render service can sleep during inactivity. This remains a synthetic testing pilot; production recovery and always-on service decisions are deferred.
