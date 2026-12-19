@@ -51,20 +51,20 @@ it('isolates and replays expense/budget commands, reconciles P&L, and closes pay
   const config = await tenant.gymConfiguration.findUniqueOrThrow({ where: { id: 'current' } });
   const today = new Date();
   const localToday = new Intl.DateTimeFormat('en-CA', { timeZone: config.timezone ?? 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(today);
-  const currentMonthDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-  const previousMonthDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1));
+  const currentMonthDate = date(`${localToday.slice(0, 7)}-01`);
+  const previousMonthDate = new Date(Date.UTC(currentMonthDate.getUTCFullYear(), currentMonthDate.getUTCMonth() - 1, 1));
   const monthStart = previousMonthDate.toISOString().slice(0, 10);
   const nextMonth = currentMonthDate.toISOString().slice(0, 10);
   const monthDays = Math.round((Date.parse(`${nextMonth}T00:00:00Z`) - Date.parse(`${monthStart}T00:00:00Z`)) / 86_400_000);
-  const sessionId = randomUUID(); const scheduled = new Date('2026-10-15T08:00:00.000Z');
+  const sessionId = randomUUID(); const scheduled = new Date(`${monthStart.slice(0, 7)}-15T08:00:00.000Z`);
   await tenant.pTSession.create({ data: { id: sessionId, memberId: memberRow.id, trainerId: trainerRow.id, state: 'COMPLETED', type: 'IN_PERSON',
     scheduledStartAt: scheduled, scheduledEndAt: new Date(scheduled.getTime() + 3_600_000), gymTimezone: 'Asia/Colombo', fee: '250.0000', currency: 'LKR',
     confirmationShiftStart: '09:00', confirmationShiftEnd: '12:00', confirmedAt: scheduled, confirmationRate: '0.200000', confirmationLevel: trainerRow.level ?? 'LEVEL_1', startedAt: scheduled,
     endedAt: new Date(scheduled.getTime() + 3_600_000), configurationVersion: config.version, createdByIdentityId: fixture.users.ownerA.id } });
   await tenant.revenueRecord.create({ data: { sessionId, category: 'COMPLETED_SESSION', amount: '250.0000', currency: 'LKR', sourceKey: `session:${sessionId}:completed` } });
   const periodId = randomUUID();
-  await tenant.trainerPayPeriod.create({ data: { id: periodId, cadence: 'MONTHLY', localStartDate: date('2026-10-01'), localEndDateExclusive: date('2026-11-01'),
-    timezone: 'Asia/Colombo', utcStartAt: new Date('2026-09-30T18:30:00Z'), utcEndAt: new Date('2026-10-31T18:30:00Z'), calculatedTotal: '50.0000' } });
+  await tenant.trainerPayPeriod.create({ data: { id: periodId, cadence: 'MONTHLY', localStartDate: date(monthStart), localEndDateExclusive: date(nextMonth),
+    timezone: 'Asia/Colombo', utcStartAt: new Date(`${monthStart}T00:00:00+05:30`), utcEndAt: new Date(`${nextMonth}T00:00:00+05:30`), calculatedTotal: '50.0000' } });
   await tenant.payRecord.create({ data: { sessionId, periodId, amount: '50.0000', currency: 'LKR', sourceKey: `pay:${sessionId}`,
     confirmationRate: '0.200000', confirmationLevel: 'LEVEL_1' } });
   const payrollList = await call(`/gyms/${slug}/payroll/periods`, owner);

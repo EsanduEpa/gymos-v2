@@ -34,11 +34,14 @@
   "pnpm": {
     "overrides": {
       "exceljs@4.4.0>uuid": "11.1.1",
+      "exceljs@4.4.0>unzipper": "0.12.5",
       "@prisma/config@7.10.1>effect": "3.22.1",
+      "cross-spawn@7": "7.1.1",
       "body-parser": "2.4.0",
       "multer": "2.5.0",
       "tmp": "0.2.7",
-      "undici": "6.29.1"
+      "undici": "6.29.1",
+      "vite@8": "8.3.7"
     },
     "patchedDependencies": {
       "picomatch@2.3.2": "patches/picomatch@2.3.2.patch",
