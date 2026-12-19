@@ -537,7 +537,7 @@ test('real browser and HTTP requests preserve two-gym isolation and pure reads',
   const restrictedCookie = (await page.context().cookies()).find((cookie) => cookie.name === 'gymos_access_token');
   expect(restrictedCookie?.httpOnly).toBe(true);
   expect(await page.evaluate(() => document.cookie)).not.toContain('gymos_access_token');
-  const newPassword = randomBytes(24).toString('base64url');
+  const newPassword = `Pilot!${randomBytes(24).toString('base64url')}`;
   const wrongCurrentPassword = await request.post(`${apiBase}/auth/change-password`, {
     headers: { authorization: `Bearer ${restrictedCookie?.value}` },
     data: { currentPassword: 'wrong-current-password', newPassword, confirmPassword: newPassword },
@@ -550,7 +550,7 @@ test('real browser and HTTP requests preserve two-gym isolation and pure reads',
   await page.locator('#newPassword').fill(newPassword);
   await page.getByLabel('Confirm new password').fill(newPassword);
   await page.getByRole('button', { name: 'Update password' }).click();
-  await expect(page.locator('.ui-feedback-success')).toContainText('Password updated');
+  await expect(page.locator('.ui-feedback')).toHaveText('Password updated. Sign in again with your new password.');
   const forcedAfter = await fixture.master.user.findUniqueOrThrow({ where: { id: fixture.users.forcedUser.id } });
   expect(forcedAfter.mustChangePassword).toBe(false);
   expect(forcedAfter.credentialExpiresAt).toBeNull();
